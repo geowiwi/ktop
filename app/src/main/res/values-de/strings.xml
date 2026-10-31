@@ -157,5 +157,11 @@
   <string name="text_cassette_list_message">Zähne aller Ritzel, beliebige Reihenfolge, getrennt durch - , oder Leerzeichen (1 bis 14 Ritzel).</string>
   <string name="text_cassette_list_invalid">1 bis 14 Ritzel mit 5 bis 80 Zähnen eingeben</string>
   <string name="text_cassette_count_mismatch">Hinweis: Kassette hat %1$d Ritzel, das Schaltwerk meldet %2$d Gänge</string>
+  <string name="text_gearing_incomplete_title">Übersetzung unvollständig</string>
+  <string name="text_gearing_incomplete_message">Keine Zähne eingetragen für %1$s.\n\nIn diesen Gängen gibt es keine Zähnezahl und keine Übersetzung, auch nicht in der FIT-Datei.</string>
+  <string name="text_gearing_incomplete_front">Kettenblatt %1$s</string>
+  <string name="text_gearing_incomplete_rear">hinten Gang %1$s</string>
+  <string name="text_gearing_edit">Bearbeiten</string>
+  <string name="text_gearing_leave_anyway">Trotzdem verlassen</string>
   <string name="text_off">Aus</string>
 </resources>

@@ -220,7 +220,11 @@ class WheeltopExtension : KarooExtension("wheeltop", BuildConfig.VERSION_NAME) {
             }
         }
 
-        mainHandler.post { doConnect() }
+        // BUG FIX: only the retry Runnable checked `cancelled` - the very
+        // first attempt did not, so a cancel arriving before this posted
+        // block ran could still open a BLE connection after the caller had
+        // already given up (same race class as the retry path guards against).
+        mainHandler.post { if (!cancelled) doConnect() }
 
         emitter.setCancellable {
             Log.i("ktop-ble", "connectDevice cancelled (uid=$uid) -> ble.disconnect(this caller)")

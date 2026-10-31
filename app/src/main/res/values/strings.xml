@@ -5,7 +5,8 @@
   <string name="text_na" translatable="false">N/A</string>
   <string name="text_param_percentage" translatable="false">%d%%</string>
   <string name="text_param_gearing" translatable="false">F%1$02d - R%2$02d</string>
-  <string name="text_param_gearing_detailed" translatable="false">F%1$02d [%2$02d] | R%3$02d [%4$02d]</string>
+  <string name="text_param_gearing_detailed" translatable="false">F%1$02d [%2$s] | R%3$02d [%4$s]</string>
+  <string name="text_param_gearing_teeth" translatable="false">F%1$s - R%2$s</string>
 
   <!-- Karoo data fields (extension_info.xml). Names/descriptions from Ki2
        (https://github.com/valterc/ki2, MIT License). -->
@@ -141,7 +142,7 @@
   <string name="text_overlay_test_summary">Shows the overlay for 4 seconds</string>
   <string name="text_overlay_gear" translatable="false">%1$d/%2$d</string>
   <string name="text_overlay_gear_2x" translatable="false">F%1$s  R%2$d/%3$d</string>
-  <string name="text_overlay_teeth" translatable="false">%1$d-%2$d · %3$.2f</string>
+  <string name="text_overlay_teeth" translatable="false">%1$d-%2$d\n%3$.2f</string>
   <string name="text_overlay_rear_teeth" translatable="false">%1$dT</string>
   <string name="text_always">Always</string>
   <string name="text_top">Top</string>
@@ -170,5 +171,11 @@
   <string name="text_cassette_list_message">Teeth of all cogs, any order, separated by - , or space (1 to 14 cogs).</string>
   <string name="text_cassette_list_invalid">Enter 1 to 14 cogs with 5 to 80 teeth</string>
   <string name="text_cassette_count_mismatch">Note: cassette has %1$d cogs, the derailleur reports %2$d gears</string>
+  <string name="text_gearing_incomplete_title">Gearing incomplete</string>
+  <string name="text_gearing_incomplete_message">No teeth entered for %1$s.\n\nThese gears show no teeth count and no gear ratio, also not in the FIT file.</string>
+  <string name="text_gearing_incomplete_front">chainring %1$s</string>
+  <string name="text_gearing_incomplete_rear">rear gear %1$s</string>
+  <string name="text_gearing_edit">Edit</string>
+  <string name="text_gearing_leave_anyway">Leave anyway</string>
   <string name="text_off">Off</string>
 </resources>

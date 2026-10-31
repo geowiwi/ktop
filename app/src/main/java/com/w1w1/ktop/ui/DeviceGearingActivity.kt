@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.RecyclerView
@@ -69,7 +70,48 @@ class DeviceGearingActivity : AppCompatActivity() {
         findViewById<View>(R.id.button_device_gearing_cassette_preset).setOnClickListener { chooseCassette() }
         findViewById<View>(R.id.button_device_gearing_cassette_list).setOnClickListener { enterCassetteList() }
 
-        findViewById<ExtendedFloatingActionButton>(R.id.button_back).setOnClickListener { finish() }
+        findViewById<ExtendedFloatingActionButton>(R.id.button_back).setOnClickListener { leave() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = leave()
+        })
+    }
+
+    /**
+     * Warns before leaving when the gearing is only partly entered (some
+     * gears with teeth, some empty). Empty gears show "--" and no ratio in
+     * the size views/overlay and have 0 teeth in the FIT gear-change events
+     * - easy to miss on the bike. Nothing entered at all is not warned
+     * about (gearing is optional). Saving still happens in onPause().
+     */
+    private fun leave() {
+        currentFocus?.clearFocus()
+        val all = front + rear
+        val partly = all.any { it > 0 } && all.any { it <= 0 }
+        if (!partly) { finish(); return }
+        val parts = mutableListOf<String>()
+        gaps(front)?.let { parts += getString(R.string.text_gearing_incomplete_front, it) }
+        gaps(rear)?.let { parts += getString(R.string.text_gearing_incomplete_rear, it) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.text_gearing_incomplete_title)
+            .setMessage(getString(R.string.text_gearing_incomplete_message, parts.joinToString(", ")))
+            .setPositiveButton(R.string.text_gearing_edit, null)
+            .setNegativeButton(R.string.text_gearing_leave_anyway) { _, _ -> finish() }
+            .show()
+    }
+
+    /** Empty gears as 1-based ranges, e.g. "2-8, 10"; null if none. */
+    private fun gaps(list: List<Int>): String? {
+        val empty = list.indices.filter { list[it] <= 0 }.map { it + 1 }
+        if (empty.isEmpty()) return null
+        val out = mutableListOf<String>()
+        var start = empty[0]
+        var prev = start
+        for (g in empty.drop(1) + Int.MIN_VALUE) {
+            if (g == prev + 1) { prev = g; continue }
+            out += if (start == prev) "$start" else "$start-$prev"
+            start = g; prev = g
+        }
+        return out.joinToString(", ")
     }
 
     override fun onPause() {

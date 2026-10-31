@@ -46,7 +46,12 @@ class KtopOverlay(
 
         fun canDraw(context: Context): Boolean = Settings.canDrawOverlays(context)
 
-        /** Preview from the Settings tab (works without a ride). */
+        /**
+         * Preview from the Settings tab (works without a ride). Always shows
+         * the widest content - two-digit gear (13/13), 44-11 · 4.00 and
+         * 100 % - so the one-line layout is checked for the worst case,
+         * not with whatever gear is currently selected.
+         */
         fun showTest(context: Context) {
             val app = context.applicationContext
             if (!canDraw(app)) return
@@ -192,6 +197,10 @@ class KtopOverlay(
                 "bottom" -> Gravity.BOTTOM
                 else -> Gravity.TOP
             }
+            // The status bar (time, Wi-Fi, Karoo battery) is drawn above
+            // overlay windows: at the top, start just below it instead of
+            // letting it cover the card.
+            if (params.gravity == Gravity.TOP) params.y = statusBarHeight()
             windowManager.addView(v, params)
             root = v
             appliedConfig = sig
@@ -201,6 +210,12 @@ class KtopOverlay(
             root = null
             false
         }
+    }
+
+    @SuppressLint("DiscouragedApi", "InternalInsetResource")
+    private fun statusBarHeight(): Int {
+        val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) context.resources.getDimensionPixelSize(id) else 0
     }
 
     private fun close() {
@@ -221,14 +236,21 @@ class KtopOverlay(
         if (duration > 0) handler.postDelayed(hideRunnable, duration)
     }
 
+    /** Widest overlay content for showTest(): see there. */
+    private fun testWorstCase(): KtopShiftingState = KtopShiftingState(
+        established = true,
+        frontGearMax = 1, frontGear = 1,
+        rearGearMax = 13, rearGear = 13,
+        frontTeeth = 44, rearTeeth = 11,
+        batteryPercent = 100,
+        shiftCount = 0, frontShiftCount = 0, rearShiftCount = 0,
+    )
+
     /** Fills the overlay; false if there is nothing to show yet. */
     private fun bind(test: Boolean): Boolean {
         val v = root ?: return false
-        var s = KtopShiftingState.current(context, ble)
-        if (!s.established) {
-            if (!test) return false
-            s = KtopShiftingState.preview()
-        }
+        val s = if (test) testWorstCase() else KtopShiftingState.current(context, ble)
+        if (!s.established) return false
 
         val gear = v.findViewById<TextView>(R.id.ktop_overlay_gear)
         gear.text = if (s.frontGearMax > 1) {
@@ -245,7 +267,9 @@ class KtopOverlay(
             teeth.text = context.getString(R.string.text_overlay_rear_teeth, s.rearTeeth)
             teeth.visibility = View.VISIBLE
         } else {
-            teeth.visibility = View.GONE
+            // INVISIBLE (not GONE): the teeth view is the layout's flexible
+            // spacer now - keep it so the battery stays right-aligned.
+            teeth.visibility = View.INVISIBLE
         }
 
         v.findViewById<GearsView>(R.id.ktop_overlay_gears)

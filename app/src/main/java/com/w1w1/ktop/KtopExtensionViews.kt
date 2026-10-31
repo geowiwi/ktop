@@ -21,6 +21,9 @@ import io.hammerhead.karooext.models.ViewConfig
  * every view gets a KtopShiftingState snapshot via update().
  */
 
+/** Teeth for the size views: two digits, or "--" if not entered in the gearing (0). */
+internal fun teethText(teeth: Int): String = if (teeth > 0) "%02d".format(teeth) else "--"
+
 abstract class KtopExtensionView(protected val context: Context) {
 
     protected val karooTheme: KarooTheme get() = karooTheme(context)
@@ -118,7 +121,7 @@ class GearsExtensionView(context: Context, private val showGearSize: Boolean = f
 
         gearsView.setGears(state.frontGearMax, state.frontGear, state.rearGearMax, state.rearGear)
         textViewGears.text = if (showGearSize) {
-            context.getString(R.string.text_param_gearing, state.frontTeeth, state.rearTeeth)
+            context.getString(R.string.text_param_gearing_teeth, teethText(state.frontTeeth), teethText(state.rearTeeth))
         } else {
             context.getString(R.string.text_param_gearing, state.frontGear, state.rearGear)
         }
@@ -183,7 +186,7 @@ class GearsDetailedExtensionView(context: Context) : KtopExtensionView(context) 
         gearsView.setGears(state.frontGearMax, state.frontGear, state.rearGearMax, state.rearGear)
         textViewGears.text = context.getString(
             R.string.text_param_gearing_detailed,
-            state.frontGear, state.frontTeeth, state.rearGear, state.rearTeeth
+            state.frontGear, teethText(state.frontTeeth), state.rearGear, teethText(state.rearTeeth)
         )
         gearsView.selectedGearColor = accentColor
 
@@ -246,7 +249,7 @@ class DrivetrainExtensionView(context: Context, private val showGearSize: Boolea
 
         drivetrainView.setGears(state.frontGearMax, state.frontGear, state.rearGearMax, state.rearGear)
         textViewGears.text = if (showGearSize) {
-            context.getString(R.string.text_param_gearing, state.frontTeeth, state.rearTeeth)
+            context.getString(R.string.text_param_gearing_teeth, teethText(state.frontTeeth), teethText(state.rearTeeth))
         } else {
             context.getString(R.string.text_param_gearing, state.frontGear, state.rearGear)
         }
