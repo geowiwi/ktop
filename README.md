@@ -33,7 +33,7 @@ follow Ki2 as closely as possible.
   - Text: Rear Gear, Front Gear, Gears (`01-06`), Gears T, Rear/Front
     Gear T, Gear Ratio, Shift Count, F/R Shift Count, Shifting Battery %
   - Graphical: Gears Index / Size, Gears Detailed, Drivetrain Index / Size,
-    Bike Battery
+    Bike Battery. Size views show `--` for gears without teeth counts.
   - Additionally: battery voltage of rear derailleur, front derailleur and
     both shifters
 - Native Karoo shifting sensor (like Ki2): Karoo's own gear fields work and
@@ -43,6 +43,10 @@ follow Ki2 as closely as possible.
   map. Shows gear, teeth/ratio (with custom gearing), cassette bar and RD
   battery; configurable display time, position, theme and opacity. Needs
   "Display over other apps" for ktop (the Settings tab asks for it).
+  The gear stays on one line (e.g. `13/13`), teeth and ratio sit on two
+  auto-sized lines next to it, and at the top the overlay starts below the
+  status bar. *Test overlay* shows the widest content (13/13, 44-11 / 4.00,
+  100 %).
 - **Sounds** (like Ki2): Karoo beep when reaching the easiest or hardest
   gear (single/double beep, Karoo signal, bell)
 - **Low battery alert** during the ride for the shifter coin cells and the
@@ -56,9 +60,54 @@ follow Ki2 as closely as possible.
   - Custom gearing (teeth counts) per device for Gears T / Gear Ratio:
     cassette presets (Shimano, SRAM, Campagnolo, Rotor, SUNSHINE-SZ, GOLDIX,
     LTWOO, 10–13 speed) or
-    enter any cassette as a list (up to 14 cogs)
+    enter any cassette as a list (up to 14 cogs). Warns when leaving the
+    editor with gears left empty (they would get 0 teeth in the FIT file).
   - Settings: battery levels and alerts, overlay, sounds
 - English and German (follows the Karoo language setting)
+
+## Compared to Ki2
+
+ktop follows Ki2 (Shimano Di2) for the data fields, views, overlay and
+sounds. In addition to what Ki2's README describes:
+
+- FIT developer fields: battery voltage of every component each minute,
+  shift counts and RD battery at start/end per ride (Ki2: gear shifts)
+- Battery voltage and in-ride low-battery alerts per component (RD, FD,
+  both shifter coin cells)
+- Cassette presets and list entry for the teeth counts, with a warning for
+  partly entered gearing (EDS does not report teeth; Ki2 reads them from
+  Di2 where supported)
+- Automatic reconnect (10–60 s) and one Bluetooth link shared by Karoo's
+  sensor screen, the ride and the ktop app
+- Race mode and sleep mode switches (Wheeltop-specific)
+
+Not possible with EDS: shifter buttons as Karoo controls and Ki2's
+shifting mode (see Known limitations).
+
+## Compared to SRAM AXS on Karoo
+
+Karoo supports SRAM AXS natively. With ktop, a Wheeltop EDS groupset gets
+most of that on Karoo:
+
+| | SRAM AXS (native) | Wheeltop EDS with ktop |
+|---|---|---|
+| Gear fields (front, rear, gears) | yes | yes, Karoo's own fields plus the ktop fields |
+| Gear changes in the FIT file | yes | yes, standard FIT gear-change events |
+| Teeth counts / gear ratio | chainring and smallest/largest cog entered on Karoo | chainring and cassette entered in ktop (presets or list) |
+| Shift counts | Total, Front and Rear Shifts fields | Shift Count fields, per-ride totals in the FIT file |
+| Battery | groupset battery, all components in the sensor list | RD %, voltage of RD, FD and both shifters, every minute in the FIT file |
+| Low-battery alert | yes | in ride for shifters and FD; RD via Karoo |
+| Gear overlay on all ride pages, sounds at the cassette end | not in Hammerhead's AXS docs | yes |
+| Shifter buttons control Karoo (lap, pause, zoom, ...) | yes (Bonus Buttons, Blips) | no, EDS shifters only talk to the RD |
+| Pairing | automatic with an AXS account | scan in ktop, add under Karoo Sensors |
+| Tire pressure (Zipp), suspension (Flight Attendant) | yes | no |
+
+Sources: Hammerhead support,
+[SRAM AXS groupset integration](https://support.hammerhead.io/hc/en-us/articles/25671266567195-Karoo-OS-SRAM-AXS-Groupset-Integration),
+[configuring gearing](https://support.hammerhead.io/hc/en-us/articles/25605251522075-Karoo-OS-Configuring-Gearing),
+[controlling Karoo with AXS controllers](https://support.hammerhead.io/hc/en-us/articles/25672636525979-Karoo-OS-Controlling-Karoo-with-SRAM-AXS-Controllers);
+SRAM, [AXS integration](https://www.sram.com/en/learn/hammerhead/technologies/axs-integration)
+(checked 2026-10-31).
 
 ## Requirements
 
@@ -98,6 +147,10 @@ teeth in the overlay.
   `ktop_left_shifter_v`, `ktop_right_shifter_v`, `ktop_rd_battery` (%)
 - Per ride (session): `ktop_shifts`, `ktop_front_shifts`, `ktop_rear_shifts`,
   `ktop_rd_battery_start`, `ktop_rd_battery_end`, `ktop_race_mode`
+- A minute sample that falls into an (auto-)pause is skipped, Karoo writes
+  no records while paused
+- Gear-change events carry the teeth from ktop's gearing; gears without
+  teeth get 0
 - Developer fields show up in e.g. intervals.icu, GoldenCheetah and FIT
   viewers, not in Strava
 
@@ -108,6 +161,16 @@ teeth in the overlay.
 - ktop keeps the RD awake while connected; batteries read every 30 s
 - Race mode and sleep mode off use more energy
 - Battery % is estimated from voltage (RD/FD 6.6–8.2 V, shifters 2.0–3.2 V)
+- Readings right after a shift can be several % low (voltage drops while
+  the RD motor runs, e.g. 46 % → 39 %); the steady value counts
+- Shifters use CR2032 coin cells. The shifter voltages reported by the RD
+  stay the same for a whole ride and only change between rides, so a weak
+  cell shows up at the next connect, not during the ride
+- Measured (EDS GeX, 3 rides 22.–24.10.2026): RD 56 % → 40 % in 7 h 20 min
+  ride time and 1663 shifts, i.e. about 2.2 %/h or 100 shifts per 1 %
+  (≈ 45 h or 10,000 shifts per charge)
+- Karoo battery on the test rides: 6–7.3 %/h with ktop connected (no
+  comparison without ktop)
 - Measure your own: Shifting Battery % and Shift Count at start and end of a ride
 
 ## Known limitations
@@ -119,6 +182,9 @@ teeth in the overlay.
 - Front derailleur position (2x, EDS TX) is implemented from the protocol
   documentation but not yet tested on a real 2x system.
 - Ki2's "Shifting Mode" field is Shimano-specific and not available.
+- Seen once (24.10.2026, gearing incomplete at the time): after a long
+  pause with Karoo in standby the Size views showed `00` for front and
+  rear. Not seen again since; please send a logcat if it happens.
 - Fields that were added to a profile with an older ktop version may need
   to be removed and added again.
 - Native shifting / FIT gear events: if the groupset was paired in Karoo
