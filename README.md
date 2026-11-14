@@ -198,16 +198,16 @@ teeth in the overlay.
   shifts, and pressing past the last cog sends nothing (logcat test,
   EDS GeX, 2026-10-17).
 - Tested with EDS GeX firmware RD 2.67, shifters L 3.25 / R 4.30,
-  ANT 6.2. Newer Wheeltop firmware (e.g. the August 2026 update) is not
-  tested yet; please report your firmware versions (shown in the device
-  details) with any problem.
+  ANT 6.2 (October 2026) and RD 22.4, shifters L 3.26 / R 4.33, ANT 6.4
+  (ride 2026-11-14: connection, gears and teeth, batteries, FIT fields).
+  Please report your firmware versions (shown in the device details) with
+  any problem.
 
 ## Roadmap / ideas
 
 - Fine-tuning from the Karoo: test shifts, micro adjustment, cog positions
   (bike in a stand, backup and restore of values)
 - Compare with native ANT+ support in newer Wheeltop firmware
-- Test newer Wheeltop firmware
 
 ## Reporting problems
 
