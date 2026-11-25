@@ -66,10 +66,11 @@ class ShiftCountVisualType(
 
         val sizeSp = config.textSize.toFloat() * 0.92f
 
-        var latest: Int = if (config.preview) 2 else bleProvider().getShiftCount()
+        // Per ride (RideShiftCounter), not since connect.
+        var latest: Int = if (config.preview) 2 else RideShiftCounter.shifts
 
         val sub = if (!config.preview) {
-            bleProvider().shiftCountFlow.subscribe { v -> latest = v }
+            RideShiftCounter.flow.subscribe { v -> latest = v }
         } else null
 
         suspend fun renderNow(v: Int) {

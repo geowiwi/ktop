@@ -66,9 +66,10 @@ data class KtopShiftingState(
             val rdV = ble.getLastRearBatteryV()
             val battery = if (rdV != null && rdV > 0.0) (BatteryCurves.mainPackPct(rdV) * 100f).roundToInt() else null
 
-            val totalShifts = ble.getShiftCount()   // rear + front, like Ki2
-            val frontShifts = ble.getFrontShiftCount()
-            val rearShifts = (totalShifts - frontShifts).coerceAtLeast(0)
+            // Per ride (RideShiftCounter), not since connect. Total = rear + front, like Ki2.
+            val totalShifts = RideShiftCounter.shifts
+            val frontShifts = RideShiftCounter.frontShifts
+            val rearShifts = RideShiftCounter.rearShifts
             return KtopShiftingState(
                 established = rearMax > 0 && rear > 0,
                 frontGearMax = frontMax,

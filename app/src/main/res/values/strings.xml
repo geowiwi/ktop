@@ -27,11 +27,11 @@
   <string name="field_rear_gear_size">Rear Gear T</string>
   <string name="field_rear_gear_size_desc">View with rear gear size (teeth count).</string>
   <string name="field_shift_count">Shift Count</string>
-  <string name="field_shift_count_desc">View with total shift count.</string>
+  <string name="field_shift_count_desc">View with the shift count of the current ride.</string>
   <string name="field_front_shift_count">F Shift Count</string>
-  <string name="field_front_shift_count_desc">View with front shift count.</string>
+  <string name="field_front_shift_count_desc">View with the front shift count of the current ride.</string>
   <string name="field_rear_shift_count">R Shift Count</string>
-  <string name="field_rear_shift_count_desc">View with rear shift count.</string>
+  <string name="field_rear_shift_count_desc">View with the rear shift count of the current ride.</string>
   <string name="field_visual_gears_index">Gears Index (visual)</string>
   <string name="field_visual_gears_index_desc">Gears visual view with gear index.</string>
   <string name="field_visual_gears_size">Gears Size (visual)</string>

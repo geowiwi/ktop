@@ -58,9 +58,10 @@ class KtopFitRecorder(
     fun start(emitter: Emitter<FitEffect>) {
         val handler = Handler(Looper.getMainLooper())
         var rideState: RideState = RideState.Idle
-        var startShifts: Int? = null
-        var startFrontShifts: Int? = null
         var startBattery: Int? = null
+        // Shift counts come from RideShiftCounter (per ride, survives
+        // reconnects); this only tracks whether the groupset was there.
+        var groupsetSeen = false
         var records = 0
 
         fun ble() = bleProvider()
@@ -69,11 +70,10 @@ class KtopFitRecorder(
             ?.let { (BatteryCurves.mainPackPct(it) * 100f).roundToInt() }
 
         fun captureStart() {
-            if (startShifts != null) return
-            startShifts = ble().getShiftCount()
-            startFrontShifts = ble().getFrontShiftCount()
+            if (groupsetSeen) return
+            groupsetSeen = true
             startBattery = batteryPct()
-            Log.i(TAG, "FIT: ride start shifts=$startShifts battery=$startBattery")
+            Log.i(TAG, "FIT: groupset connected in ride, battery=$startBattery shifts=${RideShiftCounter.shifts}")
         }
 
         fun writeRecord() {
@@ -89,10 +89,10 @@ class KtopFitRecorder(
         }
 
         fun writeSession() {
-            if (startShifts == null) return
+            if (!groupsetSeen) return
             val b = ble()
-            val shifts = (b.getShiftCount() - (startShifts ?: 0)).coerceAtLeast(0)
-            val front = (b.getFrontShiftCount() - (startFrontShifts ?: 0)).coerceAtLeast(0)
+            val shifts = RideShiftCounter.shifts
+            val front = RideShiftCounter.frontShifts.coerceAtMost(shifts)
             val values = listOfNotNull(
                 FieldValue(SHIFTS, shifts.toDouble()),
                 FieldValue(FRONT_SHIFTS, front.toDouble()),
@@ -128,14 +128,15 @@ class KtopFitRecorder(
                 try {
                     when {
                         newState is RideState.Recording && old is RideState.Idle -> {
-                            startShifts = null
+                            groupsetSeen = false
+                            startBattery = null
                             records = 0
                             if (ble().getConnectedUid() != null) captureStart()
                         }
                         newState is RideState.Paused -> writeSession()
                         newState is RideState.Idle && old !is RideState.Idle -> {
                             writeSession()
-                            startShifts = null
+                            groupsetSeen = false
                         }
                     }
                 } catch (t: Throwable) {

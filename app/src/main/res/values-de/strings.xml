@@ -17,11 +17,11 @@
   <string name="field_rear_gear_size">Gang hinten Z</string>
   <string name="field_rear_gear_size_desc">Ritzel (Zähnezahl).</string>
   <string name="field_shift_count">Schaltvorgänge</string>
-  <string name="field_shift_count_desc">Anzahl aller Schaltvorgänge.</string>
+  <string name="field_shift_count_desc">Anzahl aller Schaltvorgänge dieser Fahrt.</string>
   <string name="field_front_shift_count">Schaltvorg. vorne</string>
-  <string name="field_front_shift_count_desc">Anzahl der Schaltvorgänge vorne.</string>
+  <string name="field_front_shift_count_desc">Anzahl der Schaltvorgänge vorne in dieser Fahrt.</string>
   <string name="field_rear_shift_count">Schaltvorg. hinten</string>
-  <string name="field_rear_shift_count_desc">Anzahl der Schaltvorgänge hinten.</string>
+  <string name="field_rear_shift_count_desc">Anzahl der Schaltvorgänge hinten in dieser Fahrt.</string>
   <string name="field_visual_gears_index">Gänge Nummer (grafisch)</string>
   <string name="field_visual_gears_index_desc">Grafische Ganganzeige mit Gangnummer.</string>
   <string name="field_visual_gears_size">Gänge Zähne (grafisch)</string>

@@ -67,6 +67,7 @@ class WheeltopExtension : KarooExtension("wheeltop", BuildConfig.VERSION_NAME) {
 
     private fun startRideHelpers() {
         if (rideAlerts != null) return
+        RideShiftCounter.start(karooSystem, ble)
         rideAlerts = KtopRideAlerts(applicationContext, karooSystem, ble).also { it.start() }
         overlay = KtopOverlay(applicationContext, karooSystem, ble).also { it.start() }
     }
@@ -103,6 +104,7 @@ class WheeltopExtension : KarooExtension("wheeltop", BuildConfig.VERSION_NAME) {
         rideAlerts?.stop()
         overlay = null
         rideAlerts = null
+        RideShiftCounter.stop(karooSystem)
         karooSystem.dispatch(ReleaseBluetooth(resourceId = btResourceId))
         karooSystem.disconnect()
         ble.close()

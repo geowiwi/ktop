@@ -192,7 +192,7 @@ class DeviceDetailsActivity : AppCompatActivity() {
         }
         rearGear.text = if (s.rearGear > 0) String.format(Locale.US, "%02d/%02d", s.rearGear, s.rearGearMax) else getString(R.string.text_na)
         frontGear.text = if (s.frontGear > 0) String.format(Locale.US, "%02d/%02d", s.frontGear, s.frontGearMax) else getString(R.string.text_na)
-        shiftCount.text = s.shiftCount.toString()
+        shiftCount.text = ble.getShiftCount().toString()   // since connect (data fields: per ride)
         totalGears.text = if (s.rearGearMax > 0) s.rearGearMax.toString() else getString(R.string.text_na)
 
         showPack(battRd, ble.getLastRearBatteryV())

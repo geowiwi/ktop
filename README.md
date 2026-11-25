@@ -31,7 +31,11 @@ follow Ki2 as closely as possible.
   or the link drops.
 - Karoo data fields (same set as Ki2):
   - Text: Rear Gear, Front Gear, Gears (`01-06`), Gears T, Rear/Front
-    Gear T, Gear Ratio, Shift Count, F/R Shift Count, Shifting Battery %
+    Gear T, Gear Ratio, Shift Count, F/R Shift Count, Shifting Battery %.
+    Shift counts are per ride in cog steps: they start at 0 when the
+    recording starts and keep counting through pauses and reconnects
+    (a jump over two cogs counts 2; the FIT file has one gear-change event
+    for it).
   - Graphical: Gears Index / Size, Gears Detailed, Drivetrain Index / Size,
     Bike Battery. Size views show `--` for gears without teeth counts.
   - Additionally: battery voltage of rear derailleur, front derailleur and
