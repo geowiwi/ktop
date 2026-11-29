@@ -35,3 +35,11 @@ captures/
 # Third-party protocol reference (eds-ox, contains other people's code/APKs;
 # linked in README instead of redistributed)
 eds-ox-main.zip
+
+# Local working notes for Claude / Cowork (local paths, bike setup,
+# test-ride log) - keep local, see CLAUDE.md
+CLAUDE.md
+docs/dev-notes.md
+
+# Ride recordings (contain GPS tracks) - analyse with tools/fit_check.py
+*.fit
