@@ -175,6 +175,9 @@ class KtopOverlay(
             v.findViewById<GearsView>(R.id.ktop_overlay_gears).apply {
                 setUnselectedGearBorderColor(context.getColor(if (dark) R.color.white else R.color.hh_gears_border_light))
                 setSelectedGearColor(context.getColor(if (dark) R.color.white else R.color.hh_gears_active_light))
+                // Ki2's 0.4 draws cog 13 of 13 as a small dot in the 34 dp
+                // overlay; 0.65 keeps it a clearly visible bar.
+                setRearSmallestGearHeight(0.65f)
             }
             v.alpha = WheeltopConfig.overlayOpacity(context) / 100f
             v.setOnClickListener {

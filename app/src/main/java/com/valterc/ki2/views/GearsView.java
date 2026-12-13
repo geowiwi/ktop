@@ -1,6 +1,6 @@
 /*
- * Copied unchanged from Ki2 (https://github.com/valterc/ki2), except for the
- * R import. MIT License, Copyright (c) 2022 Valter C. - see LICENSE-ki2.txt
+ * Copied from Ki2 (https://github.com/valterc/ki2), changed: the R import and
+ * setRearSmallestGearHeight() (default keeps Ki2's look). MIT License, Copyright (c) 2022 Valter C. - see LICENSE-ki2.txt
  */
 package com.valterc.ki2.views;
 
@@ -57,6 +57,9 @@ public class GearsView extends View {
     private int rearGear;
     private String frontGearLabel;
     private String rearGearLabel;
+    // Height of the smallest cog relative to the largest one. Ki2 uses 0.4:
+    // with 13 cogs the smallest is about as high as it is wide, a dot.
+    private float rearSmallestGearHeight = 0.4f;
 
     public GearsView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -222,8 +225,7 @@ public class GearsView extends View {
     }
 
     private void drawRearGears(Canvas canvas, float availableHeight, float positionX, float positionY, float gearWidth, float spaceBetweenGears) {
-        float minGearHeight = 0.6f;
-        float gearBumpSize = rearGearMax == 1 ? 0 : (availableHeight * minGearHeight) / (rearGearMax - 1);
+        float gearBumpSize = rearGearMax == 1 ? 0 : (availableHeight * (1 - rearSmallestGearHeight)) / (rearGearMax - 1);
 
         for (int i = 1; i <= rearGearMax; i++) {
             float positionYStart = positionY + (gearBumpSize * (i - 1));
@@ -274,6 +276,18 @@ public class GearsView extends View {
 
         if (picture != null) {
             canvas.drawPicture(picture);
+        }
+    }
+
+    /** Smallest cog height as a fraction (0.1..1) of the largest cog's height. */
+    public void setRearSmallestGearHeight(float fraction) {
+        float f = Math.max(0.1f, Math.min(1f, fraction));
+        if (f != rearSmallestGearHeight) {
+            rearSmallestGearHeight = f;
+            if (initialized) {
+                invalidate();
+                requestLayout();
+            }
         }
     }
 

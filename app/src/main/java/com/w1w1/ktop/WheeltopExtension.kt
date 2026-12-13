@@ -67,7 +67,7 @@ class WheeltopExtension : KarooExtension("wheeltop", BuildConfig.VERSION_NAME) {
 
     private fun startRideHelpers() {
         if (rideAlerts != null) return
-        RideShiftCounter.start(karooSystem, ble)
+        RideShiftCounter.start(applicationContext, karooSystem, ble)
         rideAlerts = KtopRideAlerts(applicationContext, karooSystem, ble).also { it.start() }
         overlay = KtopOverlay(applicationContext, karooSystem, ble).also { it.start() }
     }
@@ -234,20 +234,23 @@ class WheeltopExtension : KarooExtension("wheeltop", BuildConfig.VERSION_NAME) {
             mainHandler.removeCallbacks(retry)
             nativeShifting.stop()
             ble.disconnect(emitter)
-            emitter.onNext(OnConnectionStatus(statusNotConnected()))
+            emitter.onNext(OnConnectionStatus(statusStopped()))
         }
     }
-    private fun pickStatus(predicate: (ConnectionStatus) -> Boolean): ConnectionStatus =
-        ConnectionStatus.values().firstOrNull(predicate) ?: ConnectionStatus.values().first()
+    // karoo-ext 1.1.9 ConnectionStatus: CONNECTED, SEARCHING, DISABLED,
+    // DISCONNECTED. The old name-fragment matching ("CONNECT" without "ED",
+    // or "NOT") matched none of them and fell back to values().first(),
+    // i.e. CONNECTED - so "connecting" and "not connected" were reported
+    // to Karoo as connected. Use the enum constants directly; a rename in
+    // karoo-ext then fails the build instead of silently mapping wrong.
+    private fun statusConnected(): ConnectionStatus = ConnectionStatus.CONNECTED
 
-    private fun statusConnected(): ConnectionStatus =
-        pickStatus { it.name.contains("CONNECT", true) && it.name.contains("ED", true) }
+    private fun statusConnecting(): ConnectionStatus = ConnectionStatus.SEARCHING
 
-    private fun statusConnecting(): ConnectionStatus = pickStatus {
-        (it.name.contains("CONNECT", true) && !it.name.contains(
-            "ED", true
-        )) || it.name.contains("NOT", true)
-    }
+    // Lost or failed connections are retried by the reconnect loop, so
+    // Karoo sees SEARCHING, not DISCONNECTED ("never connected in time").
+    private fun statusNotConnected(): ConnectionStatus = ConnectionStatus.SEARCHING
 
-    private fun statusNotConnected(): ConnectionStatus = statusConnecting()
+    // connectDevice() was cancelled by Karoo: no more retries.
+    private fun statusStopped(): ConnectionStatus = ConnectionStatus.DISCONNECTED
 }

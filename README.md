@@ -167,6 +167,11 @@ teeth in the overlay.
 - Battery % is estimated from voltage (RD/FD 6.6–8.2 V, shifters 2.0–3.2 V)
 - Readings right after a shift can be several % low (voltage drops while
   the RD motor runs, e.g. 46 % → 39 %); the steady value counts
+- Cold makes this worse: at around 0 °C the drop under shift load is larger
+  (seen 95 % → 76 % with RD firmware 2.67; with 22.4 only 1–2 points, two
+  rides) and the RD used about 3.3 %/h instead of 2.2 %/h (lowest reading
+  7.59 V under load). A low reading in the cold is not necessarily an empty
+  battery; check the steady value at rest, ideally after warming up
 - Shifters use CR2032 coin cells. The shifter voltages reported by the RD
   stay the same for a whole ride and only change between rides, so a weak
   cell shows up at the next connect, not during the ride
